@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mengenal Bendera ASEAN</title>
+    <!-- Menggunakan Tailwind CSS untuk styling yang cepat dan responsif -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font yang ramah anak (Nunito) -->
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+    <!-- Icon untuk tombol suara -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <style>
+        body {
+            font-family: 'Nunito', sans-serif;
+            background-color: #F0F9FF; /* Warna biru pastel yang menenangkan */
+            color: #334155;
+        }
+
+        /* Animasi lembut untuk modal/pop-up */
+        .modal-enter {
+            opacity: 0;
+            transform: scale(0.9);
+            transition: all 0.3s ease-out;
+        }
+        .modal-enter-active {
+            opacity: 1;
+            transform: scale(1);
+        }
+        
+        /* Menyembunyikan scrollbar agar terlihat lebih bersih namun tetap bisa di-scroll */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #F0F9FF; 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #CBD5E1; 
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94A3B8; 
+        }
+    </style>
+</head>
+<body class="min-h-screen pb-12">
+
+    <!-- Header -->
+    <header class="bg-white shadow-sm py-6 mb-8 text-center rounded-b-3xl px-4">
+        <h1 class="text-3xl md:text-4xl font-extrabold text-blue-600 mb-2">Mari Mengenal</h1>
+        <h2 class="text-xl md:text-2xl font-bold text-slate-600">Bendera Negara-Negara ASEAN</h2>
+        <p class="text-slate-500 mt-2 mb-4">Klik gambar bendera untuk belajar!</p>
+        
+        <!-- Tombol Instruksi Cara Bermain -->
+        <button onclick="speakInstructions()" class="inline-flex items-center justify-center gap-2 bg-yellow-400 hover:bg-yellow-500 text-slate-800 font-bold py-2 px-6 rounded-full transition-transform hover:scale-105 active:scale-95 shadow-md text-sm md:text-base">
+            <i data-lucide="help-circle" class="w-5 h-5"></i>
+            Dengarkan Cara Bermain
+        </button>
+    </header>
+
+    <!-- Kontainer Utama / Grid Bendera -->
+    <main class="container mx-auto px-4 max-w-6xl">
+        <div id="flag-container" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4 md:gap-6">
+            <!-- Kartu bendera akan dimuat di sini oleh JavaScript -->
+        </div>
+    </main>
+
+    <!-- Modal (Pop-up) untuk Detail Bendera -->
+    <div id="detail-modal" class="fixed inset-0 bg-slate-900 bg-opacity-60 flex items-center justify-center z-50 hidden backdrop-blur-sm transition-opacity duration-300 p-4">
+        <div id="modal-content" class="bg-white rounded-3xl p-5 md:p-8 max-w-md w-full shadow-2xl modal-enter text-center max-h-[90vh] overflow-y-auto relative">
+            
+            <button onclick="closeModal()" class="absolute top-3 right-3 md:top-4 md:right-4 text-slate-400 hover:text-red-500 transition-colors" aria-label="Tutup">
+                <i data-lucide="x-circle" class="w-8 h-8 md:w-10 md:h-10"></i>
+            </button>
+
+            <img id="modal-flag-img" src="" alt="Bendera" class="w-full h-32 md:h-48 object-cover rounded-xl shadow-md mb-4 md:mb-6 border border-slate-100 mt-4 md:mt-0">
+            
+            <h3 id="modal-country-name" class="text-2xl md:text-3xl font-extrabold text-blue-600 mb-3 md:mb-4">Nama Negara</h3>
+            
+            <p id="modal-fact" class="text-base md:text-lg text-slate-700 font-semibold mb-5 md:mb-6">Fakta tentang bendera...</p>
+
+            <!-- Tombol Suara (Text-to-Speech) -->
+            <button onclick="speakFact()" class="inline-flex items-center justify-center gap-2 bg-green-500 hover:bg-green-600 text-white font-bold py-3 px-6 rounded-full transition-transform hover:scale-105 active:scale-95 shadow-lg w-full md:w-auto text-sm md:text-base">
+                <i data-lucide="volume-2" class="w-5 h-5"></i>
+                Dengarkan Suara
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // Inisialisasi Icon
+        lucide.createIcons();
+
+        // Data Negara-Negara ASEAN
+        const aseanData = [
+            { id: 'id', name: 'Indonesia', flag: 'https://flagcdn.com/w320/id.png', fact: 'Bendera Indonesia berwarna Merah dan Putih.' },
+            { id: 'my', name: 'Malaysia', flag: 'https://flagcdn.com/w320/my.png', fact: 'Bendera Malaysia memiliki gambar bulan sabit dan bintang kuning.' },
+            { id: 'sg', name: 'Singapura', flag: 'https://flagcdn.com/w320/sg.png', fact: 'Bendera Singapura memiliki bulan sabit dan lima bintang putih.' },
+            { id: 'bn', name: 'Brunei Darussalam', flag: 'https://flagcdn.com/w320/bn.png', fact: 'Bendera Brunei berwarna kuning, putih, hitam, dengan lambang merah.' },
+            { id: 'th', name: 'Thailand', flag: 'https://flagcdn.com/w320/th.png', fact: 'Bendera Thailand bergaris merah, putih, dan biru.' },
+            { id: 'ph', name: 'Filipina', flag: 'https://flagcdn.com/w320/ph.png', fact: 'Bendera Filipina memiliki gambar matahari berwarna kuning.' },
+            { id: 'vn', name: 'Vietnam', flag: 'https://flagcdn.com/w320/vn.png', fact: 'Bendera Vietnam berwarna merah dengan bintang kuning besar di tengah.' },
+            { id: 'la', name: 'Laos', flag: 'https://flagcdn.com/w320/la.png', fact: 'Bendera Laos memiliki lingkaran putih di tengah.' },
+            { id: 'mm', name: 'Myanmar', flag: 'https://flagcdn.com/w320/mm.png', fact: 'Bendera Myanmar memiliki bintang putih besar di tengah.' },
+            { id: 'kh', name: 'Kamboja', flag: 'https://flagcdn.com/w320/kh.png', fact: 'Bendera Kamboja memiliki gambar candi Angkor Wat.' }
+        ];
+
+        const flagContainer = document.getElementById('flag-container');
+        const modal = document.getElementById('detail-modal');
+        const modalContent = document.getElementById('modal-content');
+        let currentTextToSpeak = "";
+
+        // Fitur Text-to-Speech untuk Instruksi Bermain
+        function speakInstructions() {
+            window.speechSynthesis.cancel(); // Hentikan suara lain jika ada
+            
+            if ('speechSynthesis' in window) {
+                const text = "Halo! Mari belajar bendera negara-negara ASEAN. Cara bermainnya sangat mudah. Silakan klik salah satu gambar bendera di layar, untuk mengetahui nama negara dan fakta uniknya. Selamat belajar!";
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = 'id-ID';
+                utterance.rate = 0.85; // Kecepatan diperlambat agar jelas
+                utterance.pitch = 1.1; // Nada sedikit lebih ceria
+                window.speechSynthesis.speak(utterance);
+            } else {
+                alert("Maaf, browser Anda tidak mendukung fitur suara.");
+            }
+        }
+
+        // Fungsi untuk merender daftar kartu bendera
+        function renderFlags() {
+            aseanData.forEach((country) => {
+                const card = document.createElement('button');
+                // Styling responsif: ukuran padding, margin, dan efek disesuaikan semua layar
+                card.className = "bg-white p-3 md:p-4 rounded-2xl shadow-sm hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1 flex flex-col items-center border-2 border-transparent hover:border-blue-200 focus:outline-none focus:ring-4 focus:ring-blue-300";
+                card.onclick = () => openModal(country);
+                
+                card.innerHTML = `
+                    <img src="${country.flag}" alt="Bendera ${country.name}" class="w-full h-20 sm:h-24 md:h-32 object-cover rounded-lg shadow-sm mb-3 md:mb-4 border border-slate-100">
+                    <h3 class="text-sm sm:text-base md:text-xl font-bold text-slate-700 text-center">${country.name}</h3>
+                `;
+                
+                flagContainer.appendChild(card);
+            });
+        }
+
+        // Fungsi membuka modal
+        function openModal(country) {
+            // PENTING: Hentikan seketika suara instruksi atau suara lain saat kartu diklik
+            window.speechSynthesis.cancel();
+
+            document.getElementById('modal-flag-img').src = country.flag;
+            document.getElementById('modal-flag-img').alt = `Bendera ${country.name}`;
+            document.getElementById('modal-country-name').innerText = country.name;
+            document.getElementById('modal-fact').innerText = country.fact;
+            
+            // Siapkan teks untuk dibaca
+            currentTextToSpeak = `${country.name}. ${country.fact}`;
+
+            modal.classList.remove('hidden');
+            // Sedikit delay agar transisi animasi CSS berjalan
+            setTimeout(() => {
+                modalContent.classList.add('modal-enter-active');
+            }, 10);
+
+            // Opsional: Langsung bacakan saat dibuka (bisa dihilangkan jika dirasa mengagetkan)
+            // speakFact(); 
+        }
+
+        // Fungsi menutup modal
+        function closeModal() {
+            modalContent.classList.remove('modal-enter-active');
+            // Hentikan suara jika sedang memutar
+            window.speechSynthesis.cancel();
+            
+            setTimeout(() => {
+                modal.classList.add('hidden');
+            }, 300); // Sesuaikan dengan durasi animasi CSS
+        }
+
+        // Menutup modal jika area gelap di luar kotak diklik
+        modal.addEventListener('click', function(event) {
+            if (event.target === modal) {
+                closeModal();
+            }
+        });
+
+        // Fitur Text-to-Speech (Membaca Teks)
+        function speakFact() {
+            // Hentikan suara yang mungkin sedang berjalan
+            window.speechSynthesis.cancel();
+
+            if ('speechSynthesis' in window) {
+                const utterance = new SpeechSynthesisUtterance(currentTextToSpeak);
+                utterance.lang = 'id-ID'; // Menggunakan suara bahasa Indonesia
+                utterance.rate = 0.85; // Kecepatan sedikit diperlambat agar mudah dicerna anak
+                utterance.pitch = 1; 
+                window.speechSynthesis.speak(utterance);
+            } else {
+                alert("Maaf, browser Anda tidak mendukung fitur suara.");
+            }
+        }
+
+        // Jalankan saat halaman dimuat
+        window.onload = renderFlags;
+
+    </script>
+</body>
+</html>
